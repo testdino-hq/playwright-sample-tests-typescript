@@ -8,7 +8,7 @@
 Real-time Playwright reporting for debugging failures, detecting flaky tests, and keeping traces, screenshots, videos, logs, and CI history in one place.
 
 <p align="center">
-  <img width="830" src="https://tdstorageus.blob.core.windows.net/public/thumbnail/real-time-thumbnail.webp" alt="TestDino: real-time reporting, flaky detection, failure triage, and MCP for Playwright in CI" />
+  <img width="830" src="https://assets.testdino.com/public/thumbnail/real-time-thumbnail.webp" alt="TestDino: real-time reporting, flaky detection, failure triage, and MCP for Playwright in CI" />
 </p>
 
 **[Website](https://www.testdino.com)** | **[Documentation](https://docs.testdino.com/)** | **[Get Your Token](https://docs.testdino.com/guides/generate-api-keys#create-an-api-key)** | **[Changelog](https://changelog.testdino.com/?type=cli)** | **[Support](mailto:support@testdino.com)**
