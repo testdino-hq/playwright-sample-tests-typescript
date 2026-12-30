@@ -42,9 +42,7 @@ env:
   TESTDINO_TOKEN: ${{ secrets.TESTDINO_TOKEN }}
   TESTDINO_SERVER_URL: ${{ secrets.TESTDINO_SERVER_URL }}
   TESTDINO_CI_RUN_ID: "gh-${{ github.run_id }}-${{ github.run_attempt }}"
-  # NOT `npx tdpw`: the `tdpw` package (1.0.37) declares the same bin name,
-  # and which one wins node_modules/.bin depends on install order. Only
-  # @testdino/playwright carries `orchestrate`, so address it by path.
+  # Address the vendored @testdino/playwright CLI by path.
   TDPW: node node_modules/@testdino/playwright/bin/tdpw.js
 
 jobs:

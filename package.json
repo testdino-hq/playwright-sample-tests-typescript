@@ -11,7 +11,6 @@
     "test:chromium": "playwright test --project=chromium",
     "test:report": "playwright show-report",
     "merge-reports": "playwright merge-reports --config=playwright.config.ts ./all-blob-reports",
-    "report:upload": "tdpw upload ./playwright-report --upload-html",
     "codegen": "playwright codegen https://storedemo.testdino.com/",
     "install:browsers": "playwright install --with-deps"
   },
@@ -24,7 +23,6 @@
   "dependencies": {
     "@testdino/playwright": "file:./package 2",
     "dotenv": "^18.0.9",
-    "playwright": "^1.64.1",
-    "tdpw": "^1.0.38"
+    "playwright": "^1.64.1"
   }
 }

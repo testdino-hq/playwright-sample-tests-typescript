@@ -19,8 +19,8 @@ End-to-end (E2E) UI test suite for the **TestDino Ecommerce Demo Store**.
 | **Language** | TypeScript `^5.9` (ESM, `"type": "module"`) |
 | **Pattern** | Page Object Model (POM) |
 | **Browser project** | `chromium` only (see `playwright.config.ts`) |
-| **CI** | GitHub Actions, 5-way sharded, daily + on PR |
-| **Cloud reporting** | [TestDino](https://testdino.com/) via `tdpw` |
+| **CI** | GitHub Actions, 5-way sharded, daily + on push to `main` |
+| **Cloud reporting** | [TestDino](https://testdino.com/) via the `@testdino/playwright` reporter |
 
 The store is a typical shopping app: sign up / sign in, browse products, search &
 filter, wishlist, cart, checkout (Cash on Delivery), place / view / cancel orders,
@@ -50,7 +50,6 @@ npm test                     # run the whole suite (headless, chromium)
 | `npm run codegen` | Launch `playwright codegen` against the demo store |
 | `npm run install:browsers` | `playwright install --with-deps` |
 | `npm run merge-reports` | Merge sharded blob reports (used in CI) |
-| `npm run report:upload` | Upload `playwright-report/` to TestDino (`tdpw`, needs a `--token`) |
 
 Run a single test file or test:
 
@@ -84,7 +83,7 @@ npx playwright test -g "user can login and logout"
 │   ├── fixtures.ts            # custom fixtures: injects `allPages`, owns infra/auth
 │   └── ecommerce.spec.ts      # the single spec file — all journeys live here (see §8)
 ├── .agents/skills/           # vendored TestDino Playwright Skill (best-practice guides)
-├── .github/workflows/test.yml # CI: sharded run + merge + TestDino upload
+├── .github/workflows/test.yml # CI: sharded run, results stream to TestDino
 ├── playwright.config.ts       # config (see §7)
 ├── tsconfig.json              # strict, ESM, module: nodenext
 ├── .env.example               # template for required secrets (copy to .env)
@@ -165,9 +164,8 @@ to `.env` and fill it in.
 - On CI: `forbidOnly`, `retries: 1`, `workers: 1`. Locally: `retries: 0`.
 - `baseURL: https://storedemo.testdino.com/` → tests use `page.goto('/')` and relative paths.
 - `use`: `headless: true`, `trace: on-first-retry`, `screenshot: only-on-failure`, `video: retain-on-failure`.
-- **Reporters:** `html` (→ `playwright-report/`), `blob` (→ `blob-report/`, for shard
-  merging), and `json` (→ `playwright-report/report.json`). The HTML **and** JSON
-  reporters must both stay enabled for TestDino to ingest results.
+- **Reporters:** `html` (→ `playwright-report/`), `json` (→ `playwright-report/report.json`), and
+  `@testdino/playwright`, which streams results to TestDino while the tests run.
 - Only one `projects` entry: `chromium` (Desktop Chrome).
 
 ---
@@ -203,14 +201,11 @@ re-attaches the auth token — tests just declare `async ({ allPages }) => { ...
 
 ## 9. CI/CD (`.github/workflows/test.yml`)
 
-- Triggers: every PR, a weekday cron (`30 3 * * 1-5`), and manual `workflow_dispatch`.
-- `run-tests` job: matrix of 5 shards, each runs
-  `npx playwright test --project=chromium --reporter=blob --shard=<i>/5` and uploads a
-  `blob-report-<i>` artifact.
-- `merge-reports` job: downloads all blob reports, runs
-  `npx playwright merge-reports --config=playwright.config.ts ./all-blob-reports`,
-  uploads the combined `Playwright Test Report`, then uploads to TestDino via `tdpw`.
-- Secrets the workflow expects: `USERNAME`, `PASSWORD`, `NEW_PASSWORD`, and address vars
+- Triggers: push to `main`, a daily cron (`30 3 * * *`), and manual `workflow_dispatch`.
+- `run-tests` job: matrix of 5 shards. Each shard streams its results to TestDino and shares one
+  `--ci-run-id`, so all shards become a single run. Each shard also uploads a
+  `playwright-report-<i>` artifact.
+- Secrets the workflow expects: `TESTDINO_TOKEN`, `TESTDINO_SERVER_URL`, `USERNAME`, `PASSWORD`, `NEW_PASSWORD`, and address vars
   (see the env mismatch note in §5).
 
 ---
